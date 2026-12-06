@@ -85,8 +85,9 @@ export default function AlertsPage() {
       actions={
         <button
           type="button"
+          disabled={filtered.length === 0}
           onClick={exportCsv}
-          className="inline-flex items-center gap-2 rounded-lg border border-white/[0.12] bg-white/[0.05] px-3.5 py-2 text-xs font-medium text-white backdrop-blur-md transition hover:bg-white/[0.1]"
+          className="inline-flex items-center gap-2 rounded-lg border border-white/[0.12] bg-white/[0.05] px-3.5 py-2 text-xs font-medium text-white backdrop-blur-md transition hover:bg-white/[0.1] disabled:cursor-not-allowed disabled:opacity-40"
         >
           <Download className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Export CSV</span>
@@ -269,15 +270,17 @@ export default function AlertsPage() {
               <div className="flex flex-wrap gap-2 border-t border-white/[0.08] pt-4">
                 <button
                   type="button"
+                  disabled={selected.status === "Investigating"}
                   onClick={() => updateAlertStatus(selected.id, "Investigating")}
-                  className="rounded-lg border border-amber-500/30 bg-amber-500/15 px-3.5 py-2 text-xs font-medium text-amber-200 transition hover:bg-amber-500/25"
+                  className="rounded-lg border border-amber-500/30 bg-amber-500/15 px-3.5 py-2 text-xs font-medium text-amber-200 transition hover:bg-amber-500/25 disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   Mark Investigating
                 </button>
                 <button
                   type="button"
+                  disabled={selected.status === "Resolved"}
                   onClick={() => updateAlertStatus(selected.id, "Resolved")}
-                  className="rounded-lg bg-white px-3.5 py-2 text-xs font-semibold text-slate-950 transition hover:bg-slate-200"
+                  className="rounded-lg bg-white px-3.5 py-2 text-xs font-semibold text-slate-950 transition hover:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   Mark Resolved
                 </button>

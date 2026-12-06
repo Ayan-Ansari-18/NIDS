@@ -144,28 +144,30 @@ export default function DashboardOverviewPage() {
           </div>
         </div>
 
-        <div className="mt-6 grid grid-cols-12 items-end gap-2 pt-2">
-          {TRAFFIC_BARS.map((bar) => (
-            <div
-              key={bar.label}
-              className="group flex flex-col items-center gap-2"
-              title={`${bar.label} — ${bar.normal} normal, ${bar.suspicious} suspicious`}
-            >
-              <div className="flex h-32 w-full max-w-[28px] flex-col justify-end gap-0.5 rounded-md bg-white/[0.03] p-0.5">
-                <div
-                  className="w-full rounded-t bg-rose-400/90 transition-all"
-                  style={{ height: `${Math.max(4, bar.suspicious)}%` }}
-                />
-                <div
-                  className="w-full rounded-b bg-slate-200/80 transition-all group-hover:bg-white"
-                  style={{ height: `${bar.normal * 0.7}%` }}
-                />
+        <div className="mt-6 overflow-x-auto pb-1">
+          <div className="grid min-w-[460px] grid-cols-12 items-end gap-2 pt-2">
+            {TRAFFIC_BARS.map((bar) => (
+              <div
+                key={bar.label}
+                className="group flex flex-col items-center gap-2"
+                title={`${bar.label} — ${bar.normal} normal, ${bar.suspicious} suspicious`}
+              >
+                <div className="flex h-32 w-full max-w-[28px] flex-col justify-end gap-0.5 rounded-md bg-white/[0.03] p-0.5">
+                  <div
+                    className="w-full rounded-t bg-rose-400/90 transition-all"
+                    style={{ height: `${Math.max(4, bar.suspicious)}%` }}
+                  />
+                  <div
+                    className="w-full rounded-b bg-slate-200/80 transition-all group-hover:bg-white"
+                    style={{ height: `${bar.normal * 0.7}%` }}
+                  />
+                </div>
+                <span className="font-mono text-[10px] text-slate-400">
+                  {bar.label}
+                </span>
               </div>
-              <span className="font-mono text-[10px] text-slate-400">
-                {bar.label}
-              </span>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </section>
 

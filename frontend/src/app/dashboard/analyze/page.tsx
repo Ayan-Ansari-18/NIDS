@@ -3,13 +3,14 @@
 import { useState } from "react";
 import { CheckCircle2, FileUp, ShieldAlert } from "lucide-react";
 import { DashboardShell } from "@/components/DashboardShell";
-import { INITIAL_SCANS, type ScanJob } from "@/lib/nids-data";
+import { useNids } from "@/components/NidsProvider";
+import { type ScanJob } from "@/lib/nids-data";
 
 const ALLOWED_EXT = [".pcap", ".pcapng", ".csv"];
 const MAX_BYTES = 100 * 1024 * 1024;
 
 export default function AnalyzePage() {
-  const [scans, setScans] = useState<ScanJob[]>(INITIAL_SCANS);
+  const { scans, addScan } = useNids();
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [scanning, setScanning] = useState(false);
@@ -50,7 +51,7 @@ export default function AnalyzePage() {
             ? "Detected 3 port-sweep bursts and 1 anomalous DNS flow."
             : "No malicious signatures or anomalous flows found.",
       };
-      setScans((prev) => [newJob, ...prev]);
+      addScan(newJob);
       setSelectedFile(null);
       setScanning(false);
     }, 650);
@@ -94,7 +95,10 @@ export default function AnalyzePage() {
               type="file"
               accept=".pcap,.pcapng,.csv"
               className="sr-only"
-              onChange={(e) => handleFilePick(e.target.files?.[0] ?? null)}
+              onChange={(e) => {
+                handleFilePick(e.target.files?.[0] ?? null);
+                e.currentTarget.value = "";
+              }}
             />
           </label>
 

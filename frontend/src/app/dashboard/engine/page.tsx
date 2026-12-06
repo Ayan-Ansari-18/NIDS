@@ -1,12 +1,9 @@
 "use client";
 
-import { useState } from "react";
 import { DashboardShell } from "@/components/DashboardShell";
 import { useNids } from "@/components/NidsProvider";
 import {
   type DetectionMode,
-  type EngineRule,
-  INITIAL_RULES,
   SEVERITY_DOT,
   SEVERITY_TEXT,
 } from "@/lib/nids-data";
@@ -30,15 +27,8 @@ const MODES: { id: DetectionMode; label: string; desc: string }[] = [
 ];
 
 export default function EnginePage() {
-  const { mode, setMode } = useNids();
-  const [threshold, setThreshold] = useState(80);
-  const [rules, setRules] = useState<EngineRule[]>(INITIAL_RULES);
-
-  function toggleRule(id: string) {
-    setRules((prev) =>
-      prev.map((r) => (r.id === id ? { ...r, enabled: !r.enabled } : r))
-    );
-  }
+  const { mode, setMode, threshold, setThreshold, rules, toggleRule } =
+    useNids();
 
   return (
     <DashboardShell
