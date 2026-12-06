@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "@designcodeio/threeui/style.css";
+import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -13,10 +14,40 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const DEFAULT_TITLE = "NIDS — Network Intrusion Detection System";
+const DEFAULT_DESCRIPTION =
+  "SOC-style web platform for real-time and replayed network traffic monitoring, hybrid signature/ML intrusion detection, and offline PCAP/CSV analysis.";
+
 export const metadata: Metadata = {
-  title: "NIDS — Network Intrusion Detection System",
-  description:
-    "SOC-style web platform for real-time and replayed network traffic monitoring, hybrid signature/ML intrusion detection, and offline PCAP/CSV analysis.",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: DEFAULT_TITLE,
+    template: "%s | NIDS",
+  },
+  description: DEFAULT_DESCRIPTION,
+  keywords: [
+    "NIDS",
+    "Network Intrusion Detection System",
+    "SOC Dashboard",
+    "PCAP Analyzer",
+    "Cybersecurity",
+    "Hybrid Intrusion Detection",
+  ],
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    url: "/",
+    siteName: "NIDS",
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
+  },
 };
 
 export default function RootLayout({

@@ -1,6 +1,16 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, ShieldCheck } from "lucide-react";
 import { ThreeBackdrop } from "@/components/ThreeBackdrop";
+
+export const metadata: Metadata = {
+  title: "Documentation",
+  description:
+    "Quick start guide, hybrid Rules + AI detection modes, supported PCAP/CSV formats, alert triage workflow, and built-in signature rules for NIDS.",
+  alternates: {
+    canonical: "/docs",
+  },
+};
 
 const DOC_SECTIONS = [
   {
