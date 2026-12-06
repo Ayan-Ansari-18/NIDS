@@ -3,19 +3,23 @@
 import { useMemo, useState } from "react";
 import { Download, Search } from "lucide-react";
 import { DashboardShell } from "@/components/DashboardShell";
+import { useNids } from "@/components/NidsProvider";
 import {
-  type AlertItem,
   type AlertStatus,
   type Severity,
-  INITIAL_ALERTS,
   SEVERITY_DOT,
   SEVERITY_TEXT,
   STATUS_PILL,
 } from "@/lib/nids-data";
 
+function csvCell(value: string) {
+  const safe = /^[=+\-@]/.test(value) ? `'${value}` : value;
+  return `"${safe.replace(/"/g, '""')}"`;
+}
+
 export default function AlertsPage() {
-  const [alerts, setAlerts] = useState<AlertItem[]>(INITIAL_ALERTS);
-  const [selectedId, setSelectedId] = useState<string>(INITIAL_ALERTS[0].id);
+  const { alerts, updateAlertStatus } = useNids();
+  const [selectedId, setSelectedId] = useState<string>(alerts[0]?.id ?? "");
   const [statusFilter, setStatusFilter] = useState<"All" | AlertStatus>("All");
   const [severityFilter, setSeverityFilter] = useState<"All" | Severity>("All");
   const [query, setQuery] = useState("");
@@ -37,13 +41,7 @@ export default function AlertsPage() {
   }, [alerts, statusFilter, severityFilter, query]);
 
   const selected =
-    alerts.find((a) => a.id === selectedId) ?? filtered[0] ?? alerts[0];
-
-  function updateStatus(id: string, next: AlertStatus) {
-    setAlerts((prev) =>
-      prev.map((a) => (a.id === id ? { ...a, status: next } : a))
-    );
-  }
+    filtered.find((a) => a.id === selectedId) ?? filtered[0] ?? null;
 
   function exportCsv() {
     const headers = [
@@ -57,17 +55,19 @@ export default function AlertsPage() {
       "Status",
       "Time",
     ];
-    const rows = filtered.map((a) => [
-      a.id,
-      a.severity,
-      `"${a.title.replace(/"/g, '""')}"`,
-      a.source,
-      a.target,
-      a.protocol,
-      a.detector,
-      a.status,
-      a.time,
-    ]);
+    const rows = filtered.map((a) =>
+      [
+        a.id,
+        a.severity,
+        a.title,
+        a.source,
+        a.target,
+        a.protocol,
+        a.detector,
+        a.status,
+        a.time,
+      ].map(csvCell)
+    );
     const csv = [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
@@ -269,14 +269,14 @@ export default function AlertsPage() {
               <div className="flex flex-wrap gap-2 border-t border-white/[0.08] pt-4">
                 <button
                   type="button"
-                  onClick={() => updateStatus(selected.id, "Investigating")}
+                  onClick={() => updateAlertStatus(selected.id, "Investigating")}
                   className="rounded-lg border border-amber-500/30 bg-amber-500/15 px-3.5 py-2 text-xs font-medium text-amber-200 transition hover:bg-amber-500/25"
                 >
                   Mark Investigating
                 </button>
                 <button
                   type="button"
-                  onClick={() => updateStatus(selected.id, "Resolved")}
+                  onClick={() => updateAlertStatus(selected.id, "Resolved")}
                   className="rounded-lg bg-white px-3.5 py-2 text-xs font-semibold text-slate-950 transition hover:bg-slate-200"
                 >
                   Mark Resolved
@@ -284,7 +284,7 @@ export default function AlertsPage() {
                 {selected.status !== "Open" && (
                   <button
                     type="button"
-                    onClick={() => updateStatus(selected.id, "Open")}
+                    onClick={() => updateAlertStatus(selected.id, "Open")}
                     className="rounded-lg border border-white/[0.12] bg-white/[0.05] px-3.5 py-2 text-xs font-medium text-slate-300 transition hover:bg-white/[0.1]"
                   >
                     Reopen
@@ -292,7 +292,11 @@ export default function AlertsPage() {
                 )}
               </div>
             </div>
-          ) : null}
+          ) : (
+            <div className="flex h-full min-h-[220px] items-center justify-center text-center text-sm text-slate-400">
+              No alert selected. Clear or adjust filters to inspect an alert.
+            </div>
+          )}
         </aside>
       </div>
     </DashboardShell>

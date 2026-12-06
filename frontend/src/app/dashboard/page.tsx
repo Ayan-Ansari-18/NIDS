@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowUpRight, Pause, Play } from "lucide-react";
 import { DashboardShell } from "@/components/DashboardShell";
+import { useNids } from "@/components/NidsProvider";
 import {
-  INITIAL_ALERTS,
   SEVERITY_DOT,
   SEVERITY_TEXT,
   TOP_TALKERS,
@@ -13,6 +13,7 @@ import {
 } from "@/lib/nids-data";
 
 export default function DashboardOverviewPage() {
+  const { alerts, mode } = useNids();
   const [isLive, setIsLive] = useState(true);
   const [packetsChecked, setPacketsChecked] = useState(12480);
 
@@ -24,7 +25,14 @@ export default function DashboardOverviewPage() {
     return () => clearInterval(timer);
   }, [isLive]);
 
-  const openAlerts = INITIAL_ALERTS.filter((a) => a.status !== "Resolved");
+  const openAlerts = alerts.filter((a) => a.status !== "Resolved");
+  const urgentOpen = alerts.filter(
+    (a) =>
+      a.status === "Open" &&
+      (a.severity === "Critical" || a.severity === "High")
+  ).length;
+  const modeLabel =
+    mode === "Hybrid" ? "Rules + AI" : mode === "Rules" ? "Rules Only" : "AI Only";
 
   return (
     <DashboardShell
@@ -68,13 +76,17 @@ export default function DashboardOverviewPage() {
         <div className="border-b border-white/[0.08] p-5 lg:border-b-0">
           <p className="text-xs text-slate-400">Network Status</p>
           <div className="mt-2 flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-amber-400" />
+            <span
+              className={`h-2 w-2 rounded-full ${urgentOpen > 0 ? "bg-amber-400" : "bg-emerald-400"}`}
+            />
             <span className="text-xl font-semibold text-white">
-              Needs Review
+              {urgentOpen > 0 ? "Needs Review" : "Protected"}
             </span>
           </div>
           <p className="mt-1 text-xs text-slate-400">
-            2 high-priority threats open
+            {urgentOpen > 0
+              ? `${urgentOpen} high-priority threat${urgentOpen === 1 ? "" : "s"} open`
+              : "No high-priority threats open"}
           </p>
         </div>
 
@@ -101,7 +113,7 @@ export default function DashboardOverviewPage() {
         <div className="p-5">
           <p className="text-xs text-slate-400">Detection Engine</p>
           <p className="mt-2 font-mono text-2xl font-semibold text-white">
-            Rules + AI
+            {modeLabel}
           </p>
           <p className="mt-1 text-xs text-slate-400">
             99.1% clean traffic ratio

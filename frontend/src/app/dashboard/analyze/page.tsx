@@ -6,6 +6,7 @@ import { DashboardShell } from "@/components/DashboardShell";
 import { INITIAL_SCANS, type ScanJob } from "@/lib/nids-data";
 
 const ALLOWED_EXT = [".pcap", ".pcapng", ".csv"];
+const MAX_BYTES = 100 * 1024 * 1024;
 
 export default function AnalyzePage() {
   const [scans, setScans] = useState<ScanJob[]>(INITIAL_SCANS);
@@ -21,6 +22,11 @@ export default function AnalyzePage() {
     if (!valid) {
       setSelectedFile(null);
       setError("Unsupported file type. Please upload a .pcap, .pcapng, or .csv capture.");
+      return;
+    }
+    if (file.size > MAX_BYTES) {
+      setSelectedFile(null);
+      setError("File exceeds the 100 MB limit. Please upload a smaller capture.");
       return;
     }
     setSelectedFile(file);

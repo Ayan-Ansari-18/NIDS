@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { DashboardShell } from "@/components/DashboardShell";
+import { useNids } from "@/components/NidsProvider";
 import {
   type DetectionMode,
   type EngineRule,
@@ -29,7 +30,7 @@ const MODES: { id: DetectionMode; label: string; desc: string }[] = [
 ];
 
 export default function EnginePage() {
-  const [mode, setMode] = useState<DetectionMode>("Hybrid");
+  const { mode, setMode } = useNids();
   const [threshold, setThreshold] = useState(80);
   const [rules, setRules] = useState<EngineRule[]>(INITIAL_RULES);
 

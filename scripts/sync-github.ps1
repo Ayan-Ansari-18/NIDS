@@ -12,4 +12,5 @@ if (-not $changes) {
 git add -A
 $timestamp = Get-Date -Format "yyyy-MM-dd HH:mm"
 git commit -m "Auto-sync: $timestamp"
+git pull --rebase origin main
 git push origin main
